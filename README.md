@@ -1,14 +1,15 @@
 <div align="center">
 
-# ♟ ChessKernel
+# ♟️ ChessKernel
 
 **The open-source chess platform you actually control.**  
 Real-time multiplayer · Stockfish analysis · Zero subscriptions.
 
 [![CI](https://github.com/mateuseap/chesskernel/actions/workflows/ci.yml/badge.svg)](https://github.com/mateuseap/chesskernel/actions)
-[![version](https://img.shields.io/github/v/tag/mateuseap/chesskernel?sort=semver&style=flat-square&label=version&color=96bc4b)](https://github.com/mateuseap/chesskernel/releases)
-[![license](https://img.shields.io/github/license/mateuseap/chesskernel?style=flat-square&color=5ba3b0)](LICENSE)
-[![stars](https://img.shields.io/github/stars/mateuseap/chesskernel?style=flat-square)](https://github.com/mateuseap/chesskernel/stargazers)
+[![Publish Images](https://github.com/mateuseap/chesskernel/actions/workflows/publish-images.yml/badge.svg)](https://github.com/mateuseap/chesskernel/actions)
+[![version](https://badgen.net/github/tag/mateuseap/chesskernel?label=version&color=96bc4b)](https://github.com/mateuseap/chesskernel/releases)
+[![license](https://badgen.net/github/license/mateuseap/chesskernel?color=5ba3b0)](LICENSE)
+[![stars](https://badgen.net/github/stars/mateuseap/chesskernel)](https://github.com/mateuseap/chesskernel/stargazers)
 [![visitors](https://visitor-badge.laobi.icu/badge?page_id=mateuseap.chesskernel)](https://github.com/mateuseap/chesskernel)
 
 <img src="docs/assets/board-preview.svg" width="360" alt="ChessKernel: starting position" />
@@ -21,7 +22,7 @@ Real-time multiplayer · Stockfish analysis · Zero subscriptions.
 
 ## Why ChessKernel?
 
-Chess platforms today lock features behind subscriptions, harvest your game data, and push ads on free users. ChessKernel is different — it runs entirely on your own server, gives every user the full experience for free, and keeps your games in a database you control.
+Chess platforms today lock features behind subscriptions, harvest your game data, and push ads on free users. ChessKernel is different: it runs entirely on your own server, gives every user the full experience for free, and keeps your games in a database you control.
 
 - **No subscriptions.** Every feature is available to every user.
 - **No ads, no tracking.** Your games belong to you.
@@ -41,6 +42,30 @@ Chess platforms today lock features behind subscriptions, harvest your game data
 | 🌍 **Multilingual** | English, Portuguese, and Spanish |
 | 🐳 **Docker-first** | One command to run the entire stack |
 
+## Architecture
+
+A React client served by nginx, which reverse-proxies the API and the realtime socket to a NestJS server. The server holds authoritative game state, drives Stockfish for analysis and bots, persists to PostgreSQL, and uses Redis for caching and pub/sub.
+
+```mermaid
+flowchart LR
+    browser(["browser: React client"])
+    nginx["nginx<br/>static assets + /api and /socket.io proxy"]
+    server["NestJS server :3001<br/>authoritative games, Socket.IO"]
+    stockfish["Stockfish<br/>analysis and bots"]
+    postgres[("PostgreSQL<br/>users, games, ratings")]
+    redis[("Redis<br/>cache + pub/sub")]
+
+    browser -->|HTTPS static| nginx
+    browser <-->|/api REST| nginx
+    browser <-->|/socket.io WebSocket| nginx
+    nginx <--> server
+    server --> stockfish
+    server --> postgres
+    server --> redis
+```
+
+Moves are validated server-side with chess.js; ratings use Glicko-2. See [docs/architecture](docs/architecture/overview.md) and [docs/backend](docs/backend/backend-architecture.md) for the full design.
+
 ## Quick Start
 
 ```bash
@@ -49,7 +74,7 @@ cp .env.example .env          # fill in your secrets
 docker compose -f docker/docker-compose.prod.yml up -d
 ```
 
-Open `http://localhost` — that's it.
+Open `http://localhost` and that's it.
 
 > Full configuration options, environment variables, and development setup: [docs/deployment/setup.md](docs/deployment/setup.md)
 
@@ -84,4 +109,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/development/git-workflow.md](d
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
