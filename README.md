@@ -11,9 +11,7 @@ Real-time multiplayer · Stockfish analysis · Zero subscriptions.
 [![stars](https://img.shields.io/github/stars/mateuseap/chesskernel?style=flat-square)](https://github.com/mateuseap/chesskernel/stargazers)
 [![visitors](https://visitor-badge.laobi.icu/badge?page_id=mateuseap.chesskernel)](https://github.com/mateuseap/chesskernel)
 
-<br />
-
-<img src="docs/assets/board-preview.svg" width="360" alt="ChessKernel — starting position" />
+<img src="docs/assets/board-preview.svg" width="360" alt="ChessKernel: starting position" />
 
 <br />
 
