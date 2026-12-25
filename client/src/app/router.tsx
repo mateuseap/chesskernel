@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import type { ReactNode } from 'react';
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, isRouteErrorResponse, useRouteError } from 'react-router-dom';
 import { RootLayout } from '@/components/layout/RootLayout';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
@@ -30,10 +30,24 @@ function Lazy({ children }: { children: ReactNode }) {
   );
 }
 
+// The page of the router itself, without the advice to developers that version 7 writes in it.
+function RouteError() {
+  const error = useRouteError();
+  return (
+    <>
+      <h2>Unexpected Application Error!</h2>
+      <h3 style={{ fontStyle: 'italic' }}>
+        {isRouteErrorResponse(error) ? `${error.status} ${error.statusText}` : String((error as Error)?.message ?? error)}
+      </h3>
+    </>
+  );
+}
+
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <RootLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'login', element: <LoginPage /> },
